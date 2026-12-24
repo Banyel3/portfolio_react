@@ -54,12 +54,12 @@ export default function About() {
             <strong className="font-medium text-foreground">
               stay up, deploy cleanly, and explain themselves under failure
             </strong>
-            . The demo behind the status panel runs on Ubuntu Server with Docker, Nginx, and Cloudflare
-            Tunnel, the same stack I would hand a team.
+            . The app in the panel below runs on Ubuntu Server with Docker, Nginx, and Cloudflare Tunnel, the
+            same stack I would hand a client.
           </p>
           <p className="mt-4 max-w-[620px] text-base leading-relaxed text-muted-foreground">
-            Looking for a team building real distributed backends: Postgres, queues, observability,
-            Kubernetes. I work best where I can own deploys end-to-end.
+            I work best when I own a project end to end, from the database to the deploy. Right now I&apos;m studying for
+            the AWS Solutions Architect certificate.
           </p>
 
           <div className="mt-8">
