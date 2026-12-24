@@ -1,4 +1,5 @@
 import { Agent, get } from "node:https";
+import { unstable_cache } from "next/cache";
 import { INFRA } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 
@@ -40,19 +41,23 @@ async function probeOrigin(): Promise<Probe> {
   return best;
 }
 
-// A failed read leaves the rows as "—" rather than failing the whole page.
+// Read at most hourly: every read wakes the database, whose free plan stops for
+// the rest of the month once its hours are used up. No answer hides the rows.
+const readStats = unstable_cache(() => prisma.infraStats.findUnique({ where: { id: 1 } }), ["infra-stats"], {
+  revalidate: 3600,
+});
+
 async function loadStats() {
   try {
-    return await prisma.infraStats.findUnique({ where: { id: 1 } });
+    return await readStats();
   } catch (err) {
     console.error("[infra] stats read failed:", err);
     return null;
   }
 }
 
-function ago(date: Date | null | undefined) {
-  if (!date) return null;
-  const min = Math.max(0, Math.round((Date.now() - date.getTime()) / 60000));
+function ago(date: Date | string) {
+  const min = Math.max(0, Math.round((Date.now() - new Date(date).getTime()) / 60000));
   if (min < 60) return `${min}m ago`;
   if (min < 1440) return `${Math.round(min / 60)}h ago`;
   return `${Math.round(min / 1440)}d ago`;
@@ -63,16 +68,6 @@ const TONE: Record<Status, { dot: string; text: string; label: string }> = {
   down: { dot: "bg-red-500", text: "text-red-400", label: "DOWN" },
   unknown: { dot: "bg-zinc-400", text: "text-muted-foreground", label: "NO SIGNAL" },
 };
-
-const fmt = (v: number | string | null, unit?: string) =>
-  v === null ? (
-    <span className="text-muted-foreground">—</span>
-  ) : (
-    <>
-      {v}
-      {unit && <small className="ml-1 font-mono text-[13px] font-medium text-muted-foreground">{unit}</small>}
-    </>
-  );
 
 export default async function InfraStatusCard() {
   const [probe, stats] = await Promise.all([probeOrigin(), loadStats()]);
@@ -97,14 +92,19 @@ export default async function InfraStatusCard() {
         <Row label="Status">
           <span className={tone.text}>{tone.label}</span>
           {probe.ms !== null && (
-            <small className="ml-1 font-mono text-[13px] font-medium text-muted-foreground">
+            <Unit>
               {probe.code} · {probe.ms} ms
-            </small>
+            </Unit>
           )}
         </Row>
-        <Row label="Uptime · 30d">{fmt(stats?.uptime30d == null ? null : stats.uptime30d.toFixed(1), "%")}</Row>
-        <Row label="Services hosted">{fmt(stats?.services ?? null)}</Row>
-        <Row label="Last deploy">{fmt(ago(stats?.lastDeploy))}</Row>
+        {stats?.uptime30d != null && (
+          <Row label="Uptime · 30d">
+            {stats.uptime30d.toFixed(1)}
+            <Unit>%</Unit>
+          </Row>
+        )}
+        {stats?.services != null && <Row label="Services hosted">{stats.services}</Row>}
+        {stats?.lastDeploy && <Row label="Last deploy">{ago(stats.lastDeploy)}</Row>}
       </div>
 
       <div className="flex flex-wrap gap-1.5 border-t border-border bg-card px-4 py-3.5">
@@ -133,9 +133,13 @@ export default async function InfraStatusCard() {
   );
 }
 
+function Unit({ children }: { children: React.ReactNode }) {
+  return <small className="ml-1 font-mono text-[13px] font-medium text-muted-foreground">{children}</small>;
+}
+
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="bg-card px-4 py-4">
+    <div className="bg-card px-4 py-4 last:odd:col-span-2">
       <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">{label}</div>
       <div className="mt-1.5 font-display text-[26px] font-semibold leading-none tracking-[-0.02em]">{children}</div>
     </div>

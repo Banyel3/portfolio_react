@@ -11,9 +11,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Prisma migrations: `pnpm exec prisma migrate dev --name <name>` against `DATABASE_URL`. Neon requires a separate writable branch for `shadowDatabaseUrl` (see comment in `prisma/schema.prisma`).
 - Prisma Studio: `pnpm exec prisma studio`.
 
-There is no test suite configured.
+- `node scripts/check-site.mjs [address]` — opens every page, picture and link and fails on anything dead. CI runs it on every pull request against a build that has no database, after each production deploy, and daily.
 
-`next.config.mjs` sets `typescript.ignoreBuildErrors: true` and `images.unoptimized: true` — type errors will NOT fail the build, so type-check intentionally (`pnpm exec tsc --noEmit`) when correctness matters.
+`next.config.mjs` sets `typescript.ignoreBuildErrors: true` — type errors will NOT fail the build, so type-check intentionally (`pnpm exec tsc --noEmit`) when correctness matters.
 
 ## Architecture
 
@@ -21,20 +21,20 @@ Single-page personal portfolio with an inline CMS, all in one Next.js 16 App Rou
 
 ### Three concerns, one app
 
-1. **Public site** — `app/page.tsx` composes `Hero → About → Certificates → Badges → Projects → Testimonials → Footer` from `components/*.tsx`. These are client components that fetch from the API routes.
-2. **CMS** — `app/cms/` is an unauthenticated admin UI (one route per entity: `badges`, `certificates`, `projects`, `skills`, `testimonials`) for creating/editing content. It has no auth gate, so `proxy.ts` blocks the whole admin surface (`/cms/*` and every `/api/*` route except `/api/contact` and `/api/public/*`) with a 404 whenever `NODE_ENV === "production"` — i.e. the CMS exists only under `pnpm dev`. There is deliberately no env-var override: Next inlines `process.env` into the proxy bundle at build time, so a runtime flag would not work. Adding real auth is what would let the CMS be reachable in production.
+1. **Public site** — `app/page.tsx` and `app/work/[slug]` show what is in `content/site.ts` (text and links) and `content/pictures/`. They never read the database or outside storage, so the site builds and stays up without either. To change the site, edit those files.
+2. **CMS** — edits the database, which the public site does not read. `app/cms/` is an unauthenticated admin UI (one route per entity: `badges`, `certificates`, `projects`, `skills`, `testimonials`) for creating/editing content. It has no auth gate, so `proxy.ts` blocks the whole admin surface (`/cms/*` and every `/api/*` route except `/api/contact` and `/api/public/*`) with a 404 whenever `NODE_ENV === "production"` — i.e. the CMS exists only under `pnpm dev`. There is deliberately no env-var override: Next inlines `process.env` into the proxy bundle at build time, so a runtime flag would not work. Adding real auth is what would let the CMS be reachable in production.
 3. **REST API** — `app/api/<entity>/route.ts` (list + create) and `app/api/<entity>/[id]/route.ts` (read/update/delete). `app/api/public/badges/` is a read-only public variant. All list routes set `revalidate = 60` and `Cache-Control: s-maxage=60, stale-while-revalidate=300`.
 
 ### Data layer
 
 - **Database**: Neon Postgres via Prisma. The Prisma client is a global singleton in `lib/prisma.ts` to survive HMR. Schema in `prisma/schema.prisma` defines `Certificate`, `Project`, `Skill`, `Badge`, `Testimonial`, and the `CertificationLevel` enum (ENTRY/INTERMEDIATE/ADVANCED). Arrays (`technologies`, `skills`, `images`) are Postgres `text[]`.
-- **Infra stats**: `scripts/push-infra-stats.mjs` runs from a user crontab on the self-hosted box and upserts the single `infra_stats` row (via `@neondatabase/serverless`) that the hero panel reads. There are no server actions; prefer Prisma everywhere else.
+- **Infra stats**: `scripts/push-infra-stats.mjs` runs from a user crontab on the self-hosted box and upserts the single `infra_stats` row (via `@neondatabase/serverless`) that the hero panel reads, at most once an hour. There are no server actions; prefer Prisma everywhere else.
 - **Image storage**: Supabase Storage, bucket `SUPABASE_BUCKET_NAME` (default `projects`). Uploads go through `app/api/upload-project/route.ts` and `app/api/upload-badge/route.ts` using the **service role key** (server-side only). 5 MB limit, image MIME enforced, public URL falls back to a 7-day signed URL if the bucket is private. `utils/supabase/{client,server,middleware}.ts` provide anon-key clients for non-upload reads.
 - **Project categories** are centralized in `lib/constants.ts` (`PROJECT_CATEGORIES`); use this constant everywhere instead of hard-coding category strings — it feeds both the CMS dropdown and the portfolio filter.
 
 ### Required environment variables
 
-- `DATABASE_URL` — Neon Postgres connection string. Append `&connect_timeout=15&pool_timeout=20`: Neon suspends idle computes and the first connections after a wake take 8–11 s, which otherwise surfaces as P1001 "Can't reach database server" or P2024 pool timeout. `app/page.tsx` also warms one connection before its parallel queries and retries connection errors once; in production a still-failing query throws so ISR keeps the last good page.
+- `DATABASE_URL` — Neon Postgres connection string. Append `&connect_timeout=15&pool_timeout=20`: Neon suspends idle computes and the first connections after a wake take 8–11 s, which otherwise surfaces as P1001 "Can't reach database server" or P2024 pool timeout.
 - `SHADOW_DATABASE_URL` — optional, only for `prisma migrate` against Neon (separate branch).
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — public Supabase client.
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only, used by upload routes. Never expose.

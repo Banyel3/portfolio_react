@@ -6,6 +6,7 @@ import {
   LINKEDIN_URL,
   INFRA,
 } from "@/lib/constants";
+import type { CaseStudy } from "@/content/site";
 
 // JSON-LD builders. Everything here must be true and verifiable on the page —
 // structured data that claims more than the page shows is what earns manual
@@ -55,19 +56,8 @@ export function personAndSiteSchema(skills: string[] = []) {
   };
 }
 
-type CaseStudyLd = {
-  slug: string;
-  title: string;
-  summary: string;
-  stack: string[];
-  liveUrl: string | null;
-  repoUrl: string | null;
-  updatedAt: Date;
-  createdAt: Date;
-};
-
 /** CreativeWork + breadcrumbs for a case study page. */
-export function caseStudySchema(cs: CaseStudyLd) {
+export function caseStudySchema(cs: CaseStudy) {
   const url = `${SITE_URL}/work/${cs.slug}`;
   return {
     "@context": "https://schema.org",
@@ -81,8 +71,8 @@ export function caseStudySchema(cs: CaseStudyLd) {
         url,
         author: { "@id": PERSON_ID },
         creator: { "@id": PERSON_ID },
-        dateCreated: cs.createdAt.toISOString(),
-        dateModified: cs.updatedAt.toISOString(),
+        dateCreated: cs.createdAt,
+        dateModified: cs.updatedAt,
         inLanguage: "en",
         ...(cs.stack.length > 0 ? { keywords: cs.stack.join(", ") } : {}),
         // Only assert a live artifact when one actually exists.

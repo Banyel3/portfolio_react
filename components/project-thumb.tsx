@@ -1,9 +1,10 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 
 // Server-safe (no hooks). One layout for every project surface:
 // browser-chrome strip + glyph / category / tech overlay. The screenshot (when
 // one exists) sits behind it blurred and dimmed; on parent `.group` hover or
-// focus the overlay fades out and the sharp screenshot fades in.
+// focus the overlay fades out and the sharp screenshot fades in. Touch screens
+// have no hover, so they always show the sharp screenshot.
 //
 // Performance: nothing animates a filter. The blurred copy is static (the
 // browser rasterizes it once) and the sharp copy fades in with opacity, which
@@ -11,9 +12,9 @@ import Image from "next/image";
 
 type Props = {
   title: string;
-  src?: string | null;
-  label?: string | null;
-  category?: string | null;
+  src?: StaticImageData;
+  label?: string;
+  category?: string;
   tech?: string[];
   className?: string;
 };
@@ -61,7 +62,7 @@ if (process.env.NODE_ENV === "test") {
 }
 
 const EASE = "ease-[cubic-bezier(0.16,1,0.3,1)]";
-const FADE_OUT = `transition-opacity duration-500 ${EASE} group-hover:opacity-0 group-focus-visible:opacity-0`;
+const FADE_OUT = `transition-opacity duration-500 ${EASE} group-hover:opacity-0 group-focus-visible:opacity-0 [@media(hover:none)]:opacity-0`;
 
 export default function ProjectThumb({
   title,

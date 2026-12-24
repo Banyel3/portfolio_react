@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { caseStudies } from "@/content/site";
 import { SITE_URL } from "@/lib/constants";
 
 // The CMS has no auth gate. Blocking only the /cms UI would be theatre: every
@@ -30,7 +31,7 @@ const PUBLIC_API = ["/api/contact", "/api/public"];
 // will redirect home. Files are matched generically by extension, so assets and
 // metadata routes (/sitemap.xml, /robots.txt, /llms.txt, the PDF, favicons)
 // need no upkeep.
-const PAGE_ROUTES = ["/work/", "/cms"];
+const PAGE_ROUTES = ["/cms", ...caseStudies.map((cs) => `/work/${cs.slug}`)];
 const EXACT_ROUTES = new Set(["/", "/og"]);
 // Asset extensions only — a bare /\.\w+$/ would treat probes like
 // /wp-login.php as real routes and let them through instead of redirecting.

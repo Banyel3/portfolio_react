@@ -1,9 +1,10 @@
-// Runs on the self-hosted box (user crontab, every 5 min) and pushes the
+// Runs on the self-hosted box (user crontab, every 6 hours) and pushes the
 // hero panel's facts to Neon, so the site needs no public endpoint into the
 // server. Every value is measured here; anything that can't be measured is
-// written as NULL and the site shows "—".
+// written as NULL and the site leaves it out. Running it more often keeps the
+// free database awake and uses up its monthly hours.
 //
-//   */5 * * * * cd ~/dev/projects/portfolio_react && node --dns-result-order=ipv4first --env-file=.env scripts/push-infra-stats.mjs
+//   0 */6 * * * cd ~/dev/projects/portfolio_react && node --dns-result-order=ipv4first --env-file=.env scripts/push-infra-stats.mjs
 import { execFileSync } from "node:child_process";
 import { neon } from "@neondatabase/serverless";
 

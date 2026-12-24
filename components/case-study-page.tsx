@@ -1,25 +1,7 @@
-// server-only — do not add "use client"; passes raw Prisma types
 import Link from "next/link";
+import type { CaseStudy } from "@/content/site";
 
-type Decision = { title: string; chose: string; rejected?: string; why: string };
-
-export type CaseStudyPageProps = {
-  title: string;
-  slug: string;
-  role: string | null;
-  status?: "ACTIVE" | "WIP" | "DISCONTINUED";
-  summary: string;
-  problem: string;
-  decisions: Decision[];
-  architecture: string | null;
-  ops: string | null;
-  reflections: string | null;
-  liveUrl: string | null;
-  repoUrl: string | null;
-  stack: string[];
-};
-
-export default function CaseStudyPage(props: CaseStudyPageProps) {
+export default function CaseStudyPage(props: CaseStudy) {
   return (
     <article className="mx-auto max-w-3xl px-6 py-12 sm:py-20">
       <Link href="/#work" className="text-sm text-muted-foreground hover:underline">
@@ -108,30 +90,32 @@ export default function CaseStudyPage(props: CaseStudyPageProps) {
         </Section>
       )}
 
-      <Section title="Try it">
-        <div className="flex flex-wrap gap-3">
-          {props.liveUrl && (
-            <a
-              href={props.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
-              Live demo →
-            </a>
-          )}
-          {props.repoUrl && (
-            <a
-              href={props.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md border border-border px-5 py-2.5 text-sm font-medium hover:border-primary"
-            >
-              View source →
-            </a>
-          )}
-        </div>
-      </Section>
+      {(props.liveUrl || props.repoUrl) && (
+        <Section title="Try it">
+          <div className="flex flex-wrap gap-3">
+            {props.liveUrl && (
+              <a
+                href={props.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+              >
+                Live demo →
+              </a>
+            )}
+            {props.repoUrl && (
+              <a
+                href={props.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md border border-border px-5 py-2.5 text-sm font-medium hover:border-primary"
+              >
+                View source →
+              </a>
+            )}
+          </div>
+        </Section>
+      )}
     </article>
   );
 }
