@@ -4,7 +4,6 @@ import {
   CONTACT_EMAIL,
   GITHUB_URL,
   LINKEDIN_URL,
-  INFRA,
 } from "@/lib/constants";
 import type { CaseStudy } from "@/content/site";
 
@@ -91,18 +90,5 @@ export function caseStudySchema(cs: CaseStudy) {
         ],
       },
     ],
-  };
-}
-
-/** The self-hosted demo, described as the software it is. */
-export function infraSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${INFRA.url}/#demo`,
-    url: INFRA.url,
-    name: "Self-hosted infrastructure demo",
-    description: `Self-hosted platform running on ${INFRA.stack.join(", ")}.`,
-    author: { "@id": PERSON_ID },
   };
 }

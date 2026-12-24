@@ -17,12 +17,9 @@ export const AVAILABILITY = {
 // other rows come from the infra_stats row the box itself pushes (see
 // scripts/push-infra-stats.mjs).
 //
-// `host`/`url` is the showcase page, which is hosted on Vercel — so it is NOT
-// what gets probed. `probeUrl` goes through Cloudflare Tunnel to an app on the
-// self-hosted machine, so a dead server reads as DOWN.
+// `probeUrl` goes through Cloudflare Tunnel to an app on the self-hosted machine,
+// so a dead server reads as DOWN.
 export const INFRA = {
-  host: "demo.vancornelio.dev",
-  url: "https://demo.vancornelio.dev",
   probeHost: "pondo.vancornelio.dev",
   // /login directly: "/" redirects there, which would double the round trip.
   probeUrl: "https://pondo.vancornelio.dev/login",
