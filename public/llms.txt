@@ -27,6 +27,14 @@ rejected, how it runs in production, and what would change next time.
   services. Django API behind a Next.js web app and a React Native client,
   PayMongo payments, DigitalOcean. Built as academic work, discontinued.
 
+## Thesis
+
+- BalotaChain on the Saksi Framework: undergraduate computer science thesis at
+  Western Mindanao State University, December 2026, by a team of three; Vaniel
+  built the software. An election system whose count anyone can check, tested with
+  made-up elections of up to 3,524,078 voters. Rust, Go, Hyperledger Fabric.
+  https://www.vancornelio.dev/#thesis
+
 ## Infrastructure
 
 - A self-hosted box: Ubuntu Server, Docker, Nginx, Cloudflare Tunnel, Portainer,

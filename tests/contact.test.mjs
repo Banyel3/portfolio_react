@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { beforeEach, describe, test } from "node:test";
+import { demoRequest } from "../lib/demo-request.ts";
 
 const world = (globalThis.world = {});
 const module = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
@@ -106,4 +107,12 @@ for (const database of ["works", "stopped"]) {
 test("incomplete messages and robots that fill the hidden field are turned away", async () => {
   for (const fields of [{ email: "not an address" }, { message: "hi" }, { company: "Spam Ltd" }]) assert.equal((await send(fields)).status, 400);
   assert.equal(world.sent.length + world.rows.length, 0);
+});
+
+test("the email bar under the thesis sends a request, even for a very long address", async () => {
+  for (const email of ["sam@example.com", `${"a".repeat(60)}@${"b".repeat(60)}.${"c".repeat(60)}.com`]) {
+    assert.equal((await send(demoRequest(email, ""))).status, 200);
+  }
+  assert.match(JSON.stringify(world.sent), /thesis election/);
+  assert.equal((await send(demoRequest("sam@example.com", "Spam Ltd"))).status, 400);
 });
