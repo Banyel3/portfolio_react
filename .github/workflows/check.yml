@@ -1,0 +1,43 @@
+name: check
+on:
+  pull_request:
+  deployment_status:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # No DATABASE_URL on purpose: the site has to build and run without its database.
+      - run: pnpm build
+      - run: pnpm exec tsc --noEmit
+      - run: |
+          pnpm start &
+          timeout 60 bash -c 'until curl -sf localhost:3000 > /dev/null; do sleep 1; done'
+          node scripts/check-site.mjs http://localhost:3000
+  live:
+    if: >-
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-site.mjs

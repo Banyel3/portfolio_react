@@ -1,28 +1,9 @@
 import SectionHeader from "@/components/section-header";
-
-interface ExperienceTestimonial {
-  id: string;
-  authorName: string;
-  authorRole?: string | null;
-  quote: string;
-}
-
-interface Experience {
-  id: string;
-  company: string;
-  role?: string | null;
-  location?: string | null;
-  description: string;
-  outcomes: string | null;
-  stack: string[];
-  startDate: string;
-  endDate: string | null;
-  testimonials: ExperienceTestimonial[];
-}
+import type { Experience as Job } from "@/content/site";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function formatRange(start: string, end: string | null) {
+function formatRange(start: string, end?: string) {
   const s = new Date(start);
   const startLabel = `${MONTHS[s.getUTCMonth()]} ${s.getUTCFullYear()}`;
   if (!end) return `${startLabel} — Present`;
@@ -33,20 +14,18 @@ function formatRange(start: string, end: string | null) {
 // One Experience row per role. Rows sharing a company name (case-insensitive)
 // render as one company block with the roles stacked newest first, so a
 // promotion or a second contract at the same place reads as one tenure.
-function groupByCompany(list: Experience[]) {
-  const groups = new Map<string, { company: string; location: string | null; roles: Experience[] }>();
+function groupByCompany(list: Job[]) {
+  const groups = new Map<string, { company: string; location?: string; roles: Job[] }>();
   for (const exp of list) {
     const key = exp.company.trim().toLowerCase();
-    if (!groups.has(key)) groups.set(key, { company: exp.company, location: exp.location ?? null, roles: [] });
+    if (!groups.has(key)) groups.set(key, { company: exp.company, location: exp.location, roles: [] });
     groups.get(key)!.roles.push(exp);
   }
   // Input is already newest-first; group order follows each company's newest role.
   return Array.from(groups.values());
 }
 
-export default function Experience({ initialExperiences = [] }: { initialExperiences?: Experience[] }) {
-  const experiences = Array.isArray(initialExperiences) ? initialExperiences : [];
-  if (experiences.length === 0) return null;
+export default function Experience({ experiences }: { experiences: Job[] }) {
   const groups = groupByCompany(experiences);
 
   return (
@@ -54,8 +33,8 @@ export default function Experience({ initialExperiences = [] }: { initialExperie
       <SectionHeader title="Experience">Contract and remote roles. Outcomes over duties.</SectionHeader>
 
       {groups.map((g) => {
-        const isPresent = g.roles.some((r) => r.endDate === null);
-        const span = formatRange(g.roles[g.roles.length - 1].startDate, isPresent ? null : g.roles[0].endDate);
+        const isPresent = g.roles.some((r) => !r.endDate);
+        const span = formatRange(g.roles[g.roles.length - 1].startDate, isPresent ? undefined : g.roles[0].endDate);
         return (
           <article
             key={g.company}
@@ -81,14 +60,13 @@ export default function Experience({ initialExperiences = [] }: { initialExperie
 
               <ol className={g.roles.length > 1 ? "mt-5 space-y-7 border-l border-border pl-5" : "mt-3"}>
                 {g.roles.map((exp) => {
-                  const stack = exp.stack.filter(Boolean);
                   const multi = g.roles.length > 1;
                   return (
-                    <li key={exp.id} className="relative">
+                    <li key={exp.role} className="relative">
                       {multi && (
                         <span
                           aria-hidden
-                          className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ${exp.endDate === null ? "bg-primary" : "bg-border"}`}
+                          className={`absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ${!exp.endDate ? "bg-primary" : "bg-border"}`}
                         />
                       )}
                       {exp.role && (
@@ -104,9 +82,9 @@ export default function Experience({ initialExperiences = [] }: { initialExperie
                       <p className="mt-2 max-w-[640px] whitespace-pre-line leading-relaxed text-muted-foreground">{exp.description}</p>
                       {exp.outcomes && <p className="mt-3 max-w-[640px] text-sm font-medium text-primary">{exp.outcomes}</p>}
 
-                      {stack.length > 0 && (
+                      {exp.stack.length > 0 && (
                         <div className="mt-3.5 flex flex-wrap gap-1.5">
-                          {stack.slice(0, 8).map((s) => (
+                          {exp.stack.slice(0, 8).map((s) => (
                             <span key={s} className="rounded-md border border-border px-2 py-1 font-mono text-xs text-muted-foreground">
                               {s}
                             </span>
@@ -116,7 +94,7 @@ export default function Experience({ initialExperiences = [] }: { initialExperie
 
                       {exp.testimonials.map((t) => (
                         <blockquote
-                          key={t.id}
+                          key={t.authorName}
                           className="relative mt-6 max-w-[720px] rounded-xl border border-border bg-card px-[26px] py-[22px] before:absolute before:-left-px before:bottom-5 before:top-5 before:w-px before:bg-accent"
                         >
                           <p className="text-base leading-[1.6] text-foreground">“{t.quote.trim()}”</p>

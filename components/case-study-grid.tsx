@@ -2,24 +2,11 @@ import Link from "next/link";
 import ProjectThumb from "@/components/project-thumb";
 import SectionHeader from "@/components/section-header";
 import ScanLine from "@/components/scan-line";
-
-type Status = "ACTIVE" | "WIP" | "DISCONTINUED";
-
-type CaseStudyCard = {
-  id: string;
-  slug: string;
-  title: string;
-  role: string | null;
-  summary: string;
-  stack: string[];
-  architecture: string | null;
-  status: Status;
-  project?: { images: string[]; category: string } | null;
-};
+import type { CaseStudy } from "@/content/site";
 
 // Active projects lead with no label. The other two groups get a subheading
 // and a status pill on each card so the state is unmistakable.
-const GROUPS: { status: Status; heading: string | null; pill: string | null; pillClass: string }[] = [
+const GROUPS: { status: CaseStudy["status"]; heading: string | null; pill: string | null; pillClass: string }[] = [
   { status: "ACTIVE", heading: null, pill: null, pillClass: "" },
   {
     status: "WIP",
@@ -35,12 +22,7 @@ const GROUPS: { status: Status; heading: string | null; pill: string | null; pil
   },
 ];
 
-export default function CaseStudyGrid({ caseStudies }: { caseStudies: CaseStudyCard[] }) {
-  if (!Array.isArray(caseStudies) || caseStudies.length === 0) {
-    // Anchor target preserved so hero "#work" CTA still scrolls somewhere.
-    return <section id="work" className="sr-only" aria-hidden="true" />;
-  }
-
+export default function CaseStudyGrid({ caseStudies }: { caseStudies: CaseStudy[] }) {
   let rowIndex = 0;
 
   return (
@@ -51,7 +33,7 @@ export default function CaseStudyGrid({ caseStudies }: { caseStudies: CaseStudyC
       </SectionHeader>
 
       {GROUPS.map((g) => {
-        const items = caseStudies.filter((cs) => (cs.status ?? "ACTIVE") === g.status);
+        const items = caseStudies.filter((cs) => cs.status === g.status);
         if (items.length === 0) return null;
         return (
           <div key={g.status} className={g.heading ? "mt-16" : ""}>
@@ -66,7 +48,7 @@ export default function CaseStudyGrid({ caseStudies }: { caseStudies: CaseStudyC
               const flip = rowIndex++ % 2 === 1;
               return (
                 <Link
-                  key={cs.id}
+                  key={cs.slug}
                   href={`/work/${cs.slug}`}
                   className={`group grid grid-cols-1 items-center gap-8 border-t border-border py-10 first-of-type:border-t-0 lg:grid-cols-2 lg:gap-14 ${
                     flip ? "lg:[&>*:first-child]:order-2" : ""
@@ -107,9 +89,9 @@ export default function CaseStudyGrid({ caseStudies }: { caseStudies: CaseStudyC
                   <div className="relative">
                     <ProjectThumb
                       title={cs.title}
-                      src={cs.project?.images?.find(Boolean) ?? cs.architecture}
+                      src={cs.picture}
                       label={`/work/${cs.slug}`}
-                      category={cs.project?.category ?? cs.role}
+                      category={cs.category}
                       tech={cs.stack}
                       className={`rounded-xl border border-border shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] ${
                         g.status === "DISCONTINUED" ? "opacity-80 saturate-50 transition-[opacity,filter] duration-500 group-hover:opacity-100 group-hover:saturate-100" : ""
