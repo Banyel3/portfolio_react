@@ -22,53 +22,54 @@ export default function Credentials({
   skills: Record<string, string[]>;
 }) {
   const [tab, setTab] = useState<Tab>("skills");
-  // No certificates yet: drop the tab instead of showing an empty one.
-  const tabs = TABS.filter((t) => t.key !== "certs" || certificates.length > 0);
   const counts: Record<Tab, number> = {
     skills: Object.values(skills).flat().length,
     badges: badges.length,
     certs: certificates.length,
   };
+  const tabs = TABS.filter((t) => counts[t.key] > 0);
   const idx = tabs.findIndex((t) => t.key === tab);
 
   return (
     <section id="credentials" className="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-20">
       <SectionHeader
-        title="Credentials"
+        title="Skills"
         aside={
-          <div
-            role="tablist"
-            aria-label="Credential type"
-            className="relative grid rounded-[10px] border border-border bg-card p-[3px]"
-            style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
-          >
-            <span
-              aria-hidden
-              className="absolute bottom-[3px] top-[3px] rounded-lg bg-background shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-transform duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-              style={{
-                width: `calc((100% - 6px) / ${tabs.length})`,
-                transform: `translateX(calc(${idx} * 100% + ${idx * 3}px))`,
-                left: 3,
-              }}
-            />
-            {tabs.map((t) => (
-              <button
-                key={t.key}
-                role="tab"
-                type="button"
-                aria-selected={tab === t.key}
-                onClick={() => setTab(t.key)}
-                className={`relative z-10 rounded-lg px-4 py-2 text-[13.5px] font-medium transition-colors ${
-                  tab === t.key ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t.label}
-                {counts[t.key] > 0 && (
-                  <b className="ml-1.5 font-mono text-[11px] font-medium text-muted-foreground">{counts[t.key]}</b>
-                )}
-              </button>
-            ))}
-          </div>
+          tabs.length > 1 && (
+            <div
+              role="tablist"
+              aria-label="Credential type"
+              className="relative grid rounded-[10px] border border-border bg-card p-[3px]"
+              style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+            >
+              <span
+                aria-hidden
+                className="absolute bottom-[3px] top-[3px] rounded-lg bg-background shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-transform duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{
+                  width: `calc((100% - 6px) / ${tabs.length})`,
+                  transform: `translateX(calc(${idx} * 100% + ${idx * 3}px))`,
+                  left: 3,
+                }}
+              />
+              {tabs.map((t) => (
+                <button
+                  key={t.key}
+                  role="tab"
+                  type="button"
+                  aria-selected={tab === t.key}
+                  onClick={() => setTab(t.key)}
+                  className={`relative z-10 rounded-lg px-4 py-2 text-[13.5px] font-medium transition-colors ${
+                    tab === t.key ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.label}
+                  {counts[t.key] > 0 && (
+                    <b className="ml-1.5 font-mono text-[11px] font-medium text-muted-foreground">{counts[t.key]}</b>
+                  )}
+                </button>
+              ))}
+            </div>
+          )
         }
       />
 
