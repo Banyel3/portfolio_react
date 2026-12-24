@@ -64,8 +64,8 @@ function ago(date: Date | string) {
 }
 
 const TONE: Record<Status, { dot: string; text: string; label: string }> = {
-  up: { dot: "bg-emerald-400", text: "text-emerald-400", label: "UP" },
-  down: { dot: "bg-red-500", text: "text-red-400", label: "DOWN" },
+  up: { dot: "bg-emerald-400", text: "text-emerald-700 dark:text-emerald-400", label: "UP" },
+  down: { dot: "bg-red-500", text: "text-red-600 dark:text-red-400", label: "DOWN" },
   unknown: { dot: "bg-zinc-400", text: "text-muted-foreground", label: "NO SIGNAL" },
 };
 
