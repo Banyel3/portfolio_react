@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Prisma migrations: `pnpm exec prisma migrate dev --name <name>` against `DATABASE_URL`. Neon requires a separate writable branch for `shadowDatabaseUrl` (see comment in `prisma/schema.prisma`).
 - Prisma Studio: `pnpm exec prisma studio`.
 
+- `pnpm test` — runs `tests/*.test.mjs` with Node's own test runner.
 - `node scripts/check-site.mjs [address]` — opens every page, picture and link and fails on anything dead. CI runs it on every pull request against a build that has no database, after each production deploy, and daily.
 
 `next.config.mjs` sets `typescript.ignoreBuildErrors: true` — type errors will NOT fail the build, so type-check intentionally (`pnpm exec tsc --noEmit`) when correctness matters.
