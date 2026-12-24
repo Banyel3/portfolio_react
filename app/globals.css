@@ -232,21 +232,6 @@
   animation: pulseDot 2.4s ease-in-out infinite;
 }
 
-@keyframes blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@utility animate-blink {
-  animation: blink 1s steps(1) infinite;
-}
-
 /* Hero entrance: rise + fade. Transform and opacity only, so it runs on the
    compositor even with six of them staggered at page load. */
 @keyframes rise {

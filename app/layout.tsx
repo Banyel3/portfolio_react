@@ -4,7 +4,6 @@ import { Geist_Mono } from "next/font/google";
 import { Space_Grotesk, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/theme-provider";
-import PageLoader from "@/components/page-loader";
 import { SITE_URL, PERSON } from "@/lib/constants";
 import "./globals.css";
 
@@ -82,10 +81,7 @@ export default function RootLayout({
       <body
         className={`${spaceGrotesk.variable} ${inter.variable} ${geistMono.variable} font-body antialiased selection:bg-primary selection:text-primary-foreground`}
       >
-        <ThemeProvider>
-          <PageLoader />
-          {children}
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
       </body>
     </html>
