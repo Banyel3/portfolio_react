@@ -82,7 +82,7 @@ export default function Navigation() {
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-6 md:px-12">
-        <Link href="/" className="group flex items-center gap-2.5">
+        <Link href="/" aria-label="Vaniel Cornelio, home" className="group flex items-center gap-2.5">
           <span className="block h-[34px] w-[34px] shrink-0 overflow-hidden rounded-[22%] transition-transform group-hover:scale-105">
             <LogoMark />
           </span>
@@ -91,7 +91,7 @@ export default function Navigation() {
           </span>
         </Link>
 
-        <div ref={linksRef} className="relative hidden items-center gap-7 md:flex">
+        <div ref={linksRef} className="relative hidden items-center gap-7 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = activeSection === item.href.slice(1);
             return (
@@ -118,7 +118,7 @@ export default function Navigation() {
           />
         </div>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {isLocal && (
             <Link
               href="/cms"
@@ -147,7 +147,7 @@ export default function Navigation() {
 
         <button
           type="button"
-          className="grid h-10 w-10 place-items-center rounded-lg border border-border text-foreground md:hidden"
+          className="grid h-10 w-10 place-items-center rounded-lg border border-border text-foreground lg:hidden"
           onClick={() => setIsOpen((v) => !v)}
           aria-label="Toggle menu"
           aria-expanded={isOpen}
@@ -157,12 +157,13 @@ export default function Navigation() {
       </div>
 
       <div
-        className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] md:hidden ${
+        inert={!isOpen}
+        className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden ${
           isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         }`}
       >
         <div className="min-h-0">
-          <div className="space-y-1 px-6 pb-5">
+          <div className="space-y-1 px-6 pb-5 md:px-12">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
