@@ -81,7 +81,7 @@ export default async function InfraStatusCard() {
       <div className="flex h-11 items-center justify-between border-b border-border bg-background/40 px-4">
         <span className="flex items-center gap-2.5 font-mono text-[13px] font-medium">
           <i className={`h-2 w-2 rounded-full ${tone.dot} animate-pulse-dot`} />
-          {INFRA.host}
+          {INFRA.probeHost}
         </span>
         <span className={`rounded-[5px] px-2 py-0.5 font-mono text-[11px] font-medium tracking-[0.08em] ${tone.text} bg-current/10`}>
           {probe.status === "up" ? "LIVE" : tone.label}
@@ -115,20 +115,9 @@ export default async function InfraStatusCard() {
         ))}
       </div>
 
-      <div className="flex items-center justify-between border-t border-border bg-background/40 px-4 py-3 text-xs text-muted-foreground">
-        <span>Probes {INFRA.probeHost} via tunnel · 60 s</span>
-        <a
-          href={INFRA.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex items-center gap-1.5 font-medium text-accent hover:text-foreground"
-        >
-          Open the demo
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-            <path d="M7 17 17 7M8 7h9v9" />
-          </svg>
-        </a>
-      </div>
+      <p className="border-t border-border bg-background/40 px-4 py-3 text-xs text-muted-foreground">
+        My own server, checked every 60 seconds
+      </p>
     </aside>
   );
 }

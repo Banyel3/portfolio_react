@@ -100,7 +100,7 @@ export function GET() {
           }}
         >
           <div style={{ display: "flex", width: 12, height: 12, borderRadius: 999, background: "#34d399" }} />
-          <div style={{ display: "flex", fontSize: 25, color: FG }}>{INFRA.host}</div>
+          <div style={{ display: "flex", fontSize: 25, color: FG }}>{INFRA.probeHost}</div>
           <div style={{ display: "flex", fontSize: 25, color: MUTED }}>— self-hosted, live</div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { BIR_SEAL, INFRA, PERSON } from "@/lib/constants";
+import { BIR_SEAL, PERSON } from "@/lib/constants";
 
 const SEAL_ALT = `BIR Registration Seal Badge: registered with the Bureau of Internal Revenue, 2026. RSN ${BIR_SEAL.rsn}.`;
 
@@ -9,14 +9,6 @@ export default function Footer() {
         <span>
           <b className="font-medium text-foreground">Vaniel Cornelio</b> · Backend &amp; Infrastructure Developer
         </span>
-        <a
-          href={INFRA.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-mono text-xs hover:text-foreground"
-        >
-          {INFRA.host}
-        </a>
         <span>© {new Date().getFullYear()} {PERSON.legalName}</span>
       </div>
 
