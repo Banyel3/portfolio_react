@@ -1,7 +1,6 @@
 import type { StaticImageData } from "next/image";
 import driftcode from "./pictures/driftcode.png";
 import iayos from "./pictures/iayos.avif";
-import isc2Candidate from "./pictures/isc2-candidate.png";
 import medbuddy from "./pictures/medbuddy.png";
 import pondo from "./pictures/pondo.png";
 
@@ -223,11 +222,4 @@ export const skills: Record<string, string[]> = {
 
 export const certificates: Certificate[] = [];
 
-export const badges: Badge[] = [
-  {
-    title: "ISC2 Candidate",
-    issuer: "ISC2",
-    picture: isc2Candidate,
-    badgeUrl: "https://www.credly.com/badges/82f0aea7-62b1-4cb7-8113-8efc7012b712",
-  },
-];
+export const badges: Badge[] = [];
