@@ -25,6 +25,7 @@ jobs:
       # No DATABASE_URL on purpose: the site has to build and run without its database.
       - run: pnpm build
       - run: pnpm exec tsc --noEmit
+      - run: pnpm test
       - run: |
           pnpm start &
           timeout 60 bash -c 'until curl -sf localhost:3000 > /dev/null; do sleep 1; done'
