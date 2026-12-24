@@ -10,7 +10,7 @@ import Footer from "@/components/footer";
 import { badges, caseStudies, certificates, experiences, otherProjects, skills } from "@/content/site";
 import { personAndSiteSchema } from "@/lib/structured-data";
 
-// The hero's status card probes the server each time this page is rebuilt.
+// The status card in About probes the server each time this page is rebuilt.
 export const revalidate = 60;
 
 export default function Home() {
