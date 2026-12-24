@@ -5,6 +5,7 @@ import About from "@/components/about";
 import Experience from "@/components/experience";
 import Credentials from "@/components/credentials";
 import OtherProjects from "@/components/other-projects";
+import Thesis from "@/components/thesis";
 import ContactCta from "@/components/contact-cta";
 import Footer from "@/components/footer";
 import { badges, caseStudies, certificates, experiences, otherProjects, skills } from "@/content/site";
@@ -27,6 +28,7 @@ export default function Home() {
       <Hero />
       <Experience experiences={experiences} />
       <CaseStudyGrid caseStudies={caseStudies} />
+      <Thesis />
       <Credentials
         certificates={certificates}
         badges={badges}

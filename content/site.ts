@@ -129,6 +129,40 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
+export const thesis = {
+  lede: "An election that keeps every vote secret, turns forged ballots away and lets anyone check the count. Cast a vote, try to cheat, then turn any three keys.",
+  caption:
+    "Each vote is sealed before it leaves the phone, checked six ways and written to three copies of the same ledger. The sealed votes are added up without opening any, so only the total is ever opened.",
+  source: "A simplified drawing. Its numbers come from a recorded test election with 1,000 made-up voters.",
+  title: "BalotaChain on the Saksi Framework",
+  subtitle: "End-to-End Verifiable Elections on Permissioned Blockchain Using Synthetic Election Data",
+  credit:
+    "Undergraduate thesis in computer science at Western Mindanao State University, December 2026, by a team of three. I built the software.",
+  outline: [
+    {
+      heading: "The question",
+      text: "Philippine elections are counted by machine, and voters have no mathematical way to check the result. Could a system that gives them one cope with a whole region?",
+    },
+    {
+      heading: "What I built",
+      text: "Saksi, a cryptography library in Rust, and BalotaChain, the election system on top of it, running on Hyperledger Fabric.",
+    },
+    {
+      heading: "How we tested it",
+      text: "Made-up elections from 1,000 to 3,524,078 voters. The largest matches the registered voters of the Zamboanga Peninsula, Basilan, Sulu and Tawi-Tawi.",
+    },
+    {
+      heading: "What we found",
+      text: "Every count came out exact, with up to 10,572,234 sealed ballots in one election. All eight staged attacks were refused or caught in every run. When we shut the whole network down mid-election, it was ready within 11 seconds of restarting, with no vote lost or counted twice.",
+    },
+    {
+      heading: "What it doesn't show",
+      text: "The voters were made up and each election ran on a single machine. Two attacks from a second round got through on the version we tested. This is not proof that the system is ready for a real election.",
+    },
+  ],
+  stack: ["Rust", "Go", "Hyperledger Fabric", "React", "WebAssembly", "Docker"],
+};
+
 export const otherProjects: OtherProject[] = [];
 
 export const experiences: Experience[] = [

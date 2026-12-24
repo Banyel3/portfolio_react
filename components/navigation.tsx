@@ -9,6 +9,7 @@ import LogoMark from "@/components/logo-mark";
 const NAV_ITEMS = [
   { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#work" },
+  { label: "Thesis", href: "#thesis" },
   { label: "Skills", href: "#credentials" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },

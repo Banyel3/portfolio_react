@@ -1,44 +1,16 @@
 "use client";
 
-import { useState } from "react";
-
-type Status = "idle" | "sending" | "sent" | "error";
+import { useContact } from "@/components/use-contact";
 
 const field =
   "w-full rounded-lg border border-border bg-card px-3.5 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/60 transition-[border-color,box-shadow] duration-200 focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_oklch,var(--primary)_20%,transparent)] focus:outline-none";
 
 export default function ContactForm() {
-  const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState<string | null>(null);
-  // Set from the 429's Retry-After so the button stays off until the server
-  // would accept again. The server enforces the limit; this just says so.
-  const [limitedUntil, setLimitedUntil] = useState<number | null>(null);
-  const limited = limitedUntil !== null && Date.now() < limitedUntil;
+  const { status, error, limited, send, again } = useContact();
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-    setStatus("sending");
-    setError(null);
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (res.status === 429) {
-        const wait = Number(res.headers.get("Retry-After")) || 3600;
-        setLimitedUntil(Date.now() + wait * 1000);
-      }
-      if (!res.ok) throw new Error(json.error ?? "Could not send.");
-      setStatus("sent");
-      form.reset();
-    } catch (err) {
-      setStatus("error");
-      setError(err instanceof Error ? err.message : "Could not send.");
-    }
+    send(Object.fromEntries(new FormData(e.currentTarget)));
   }
 
   if (status === "sent") {
@@ -56,7 +28,7 @@ export default function ContactForm() {
           <p className="font-medium text-foreground">Sent. I reply within a day.</p>
           <button
             type="button"
-            onClick={() => setStatus("idle")}
+            onClick={again}
             className="mt-0.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
             Send another
