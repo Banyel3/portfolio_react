@@ -1,4 +1,5 @@
 import Image from "next/image";
+import InfraStatusCard from "@/components/infra-status-card";
 import { CONTACT_EMAIL } from "@/lib/constants";
 
 const FACTS = [
@@ -10,7 +11,7 @@ const FACTS = [
 export default function About() {
   return (
     <section id="about" className="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-20">
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[380px_1fr] lg:gap-[72px]">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[380px_1fr] lg:gap-x-[72px] lg:gap-y-6">
         <div className="group relative aspect-square overflow-hidden rounded-2xl border border-border bg-card">
           {/* Sharp photo underneath; the tinted grayscale copy above fades out on hover (opacity only, no filter animation) */}
           <Image
@@ -42,7 +43,7 @@ export default function About() {
           </span>
         </div>
 
-        <div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <h2 className="reveal font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground md:text-[40px]">
             Real infrastructure.
             <br />
@@ -61,14 +62,9 @@ export default function About() {
             Kubernetes. I work best where I can own deploys end-to-end.
           </p>
 
-          <dl className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
-            {FACTS.map((f) => (
-              <div key={f.k} className="bg-card px-[18px] py-4">
-                <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">{f.k}</dt>
-                <dd className="mt-1.5 text-[15px] font-medium text-foreground">{f.v}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-8">
+            <InfraStatusCard />
+          </div>
 
           <a
             href={`mailto:${CONTACT_EMAIL}`}
@@ -80,6 +76,15 @@ export default function About() {
             </svg>
           </a>
         </div>
+
+        <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-1">
+          {FACTS.map((f) => (
+            <div key={f.k} className="bg-card px-[18px] py-4">
+              <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">{f.k}</dt>
+              <dd className="mt-1.5 text-[15px] font-medium text-foreground">{f.v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

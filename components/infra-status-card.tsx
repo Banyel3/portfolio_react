@@ -76,7 +76,7 @@ export default async function InfraStatusCard() {
   return (
     <aside
       aria-label={`Self-hosted infrastructure status: ${tone.label.toLowerCase()}`}
-      className="overflow-hidden rounded-[14px] border border-border bg-gradient-to-b from-card to-card/80 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8),inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_8%,transparent)]"
+      className="overflow-hidden rounded-[14px] border border-border bg-card"
     >
       <div className="flex h-11 items-center justify-between border-b border-border bg-background/40 px-4">
         <span className="flex items-center gap-2.5 font-mono text-[13px] font-medium">

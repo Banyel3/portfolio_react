@@ -9,10 +9,10 @@ export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
 
 export const AVAILABILITY = {
   open: true,
-  text: "Open to backend and infrastructure roles",
+  text: "Taking new clients for 2027",
 } as const;
 
-// Live infrastructure panel in the hero (components/infra-status-card.tsx).
+// Live infrastructure panel in About (components/infra-status-card.tsx).
 // Status and latency come from probing `probeUrl` server-side every 60 s; the
 // other rows come from the infra_stats row the box itself pushes (see
 // scripts/push-infra-stats.mjs).

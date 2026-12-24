@@ -5,13 +5,17 @@ import {
   GITHUB_URL,
   LINKEDIN_URL,
 } from "@/lib/constants";
-import InfraStatusCard from "@/components/infra-status-card";
+import { experiences } from "@/content/site";
 
 const SOCIALS = [
   { href: `mailto:${CONTACT_EMAIL}`, label: "Email", Icon: Mail, external: false },
   { href: GITHUB_URL, label: "GitHub", Icon: Github, external: true },
   { href: LINKEDIN_URL, label: "LinkedIn", Icon: Linkedin, external: true },
 ];
+
+const framesports = experiences.find((job) => job.company === "Framesports")!;
+const cto = framesports.testimonials.find((t) => t.authorName === "Ori Marash")!;
+const firstTwoSentences = cto.quote.split(/(?<=\.) /).slice(0, 2).join(" ");
 
 export default function Hero() {
   return (
@@ -28,56 +32,50 @@ export default function Hero() {
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-16">
         <div>
-          {AVAILABILITY.open && (
-            <span
-              className="animate-rise inline-flex h-7 items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-400/10 pl-2.5 pr-3 text-[12.5px] font-medium text-emerald-400"
-              style={{ animationDelay: "40ms" }}
-            >
-              <i className="h-[7px] w-[7px] rounded-full bg-emerald-400 animate-pulse-dot" />
-              {AVAILABILITY.text}
-            </span>
-          )}
-
           <h1
-            className="animate-rise mt-5 font-display text-6xl font-bold leading-[0.95] tracking-[-0.035em] text-foreground sm:text-7xl lg:text-[96px]"
-            style={{ animationDelay: "120ms" }}
+            className="animate-rise text-balance font-display text-[44px] font-bold leading-[1] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[76px]"
+            style={{ animationDelay: "40ms" }}
           >
-            Vaniel
-            <br />
-            Cornelio<span className="text-primary">.</span>
+            Your backend, built and kept running<span className="text-primary">.</span>
           </h1>
 
           <p
-            className="animate-rise mt-5 font-display text-xl font-medium leading-snug tracking-[-0.01em] text-foreground sm:text-2xl"
-            style={{ animationDelay: "220ms" }}
+            className="animate-rise mt-6 max-w-[580px] text-[18px] leading-relaxed text-muted-foreground"
+            style={{ animationDelay: "120ms" }}
           >
-            Backend <span className="text-accent">&amp;</span> Infrastructure Developer
-          </p>
-
-          <p
-            className="animate-rise mt-4 max-w-[560px] text-[17px] leading-relaxed text-muted-foreground"
-            style={{ animationDelay: "300ms" }}
-          >
-            I ship and run production backends. Postgres, Docker, Nginx, Cloudflare Tunnel. The
-            infrastructure on the right is real, self-hosted, and probed every 60 seconds.
+            I&apos;m <strong className="font-medium text-foreground">Vaniel Cornelio</strong>, a developer in the
+            Philippines. I build, fix and run APIs, databases, integrations and the servers behind them, for agencies and
+            small software companies.
           </p>
 
           <div className="animate-rise mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: "380ms" }}>
             <a
-              href="#work"
+              href="#contact"
               className="group inline-flex h-[42px] items-center gap-2 rounded-lg bg-primary px-[18px] text-sm font-medium text-primary-foreground shadow-[0_8px_24px_-8px_color-mix(in_oklch,var(--primary)_60%,transparent)] transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-110 active:scale-[0.98]"
             >
-              See the projects
+              Tell me what you need
             </a>
             <a
-              href="#contact"
+              href="#work"
               className="inline-flex h-[42px] items-center rounded-lg border border-border px-[18px] text-sm font-medium text-foreground transition-colors duration-150 hover:border-primary"
             >
-              Get in touch
+              See my work
             </a>
           </div>
 
-          <div className="animate-rise mt-10 flex gap-2.5" style={{ animationDelay: "460ms" }}>
+          <div className="animate-rise mt-7" style={{ animationDelay: "420ms" }}>
+            {AVAILABILITY.open && (
+              <p className="flex items-center gap-2.5 text-[15px] font-medium text-foreground">
+                <i aria-hidden className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-dot" />
+                {AVAILABILITY.text}
+              </p>
+            )}
+            <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
+              I reply within a day. My hours (UTC+8) overlap with the US and Australia.
+            </p>
+          </div>
+
+          <div className="animate-rise mt-8 flex gap-2.5" style={{ animationDelay: "460ms" }}>
             {SOCIALS.map(({ href, label, Icon, external }) => (
               <a
                 key={label}
@@ -92,9 +90,16 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="animate-rise" style={{ animationDelay: "260ms" }}>
-          <InfraStatusCard />
-        </div>
+        <figure className="animate-rise lg:pt-1" style={{ animationDelay: "260ms" }}>
+          <blockquote className="text-pretty -indent-[0.45em] font-display text-xl font-medium leading-[1.45] tracking-[-0.01em] text-foreground lg:text-[23px]">
+            “{firstTwoSentences}”
+          </blockquote>
+          <figcaption className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
+            <b className="font-semibold text-foreground">{cto.authorName}</b>
+            <br />
+            {cto.authorRole}, {framesports.company}
+          </figcaption>
+        </figure>
       </div>
     </header>
   );
